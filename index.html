@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4" />
 </head>
 <body>
 
@@ -546,6 +546,10 @@
                 <input type="file" accept="application/json,.json" id="importBackup" hidden />
               </label>
               <button class="btn btn-ghost" data-action="load-sample">بارگذاری داده نمونه</button>
+              <button class="btn btn-ghost" data-action="hard-reset" title="اگر بخشی از برنامه درست کار نمی‌کند، از این گزینه استفاده کنید">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span>بازنشانی کامل برنامه</span>
+              </button>
               <button class="btn btn-danger" data-action="reset-data">پاک کردن همه داده‌ها</button>
             </div>
             <div class="storage-meter">
@@ -614,6 +618,38 @@
   <!-- ======================= TOASTS ======================= -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="assets/js/app.js"></script>
+  <div class="boot-error" id="bootError" hidden>
+    <div class="boot-error-card">
+      <h2>برنامه بارگذاری نشد</h2>
+      <p>فایل‌های جاوااسکریپت به‌درستی بارگذاری نشدند. معمولاً این مشکل با پاک کردن حافظه موقت مرورگر (Ctrl+Shift+R یا Cmd+Shift+R) برطرف می‌شود.</p>
+      <div class="boot-error-actions">
+        <button onclick="location.reload()" class="btn btn-primary">بارگذاری دوباره</button>
+        <button onclick="if(window.localStorage){localStorage.clear();}location.reload()" class="btn btn-ghost">پاک کردن داده‌ها و بارگذاری</button>
+      </div>
+      <p class="muted">اگر از حالت ناشناس یا مسدودکننده اسکریپت استفاده می‌کنید، آن را موقتاً غیرفعال کنید.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="boot-error">
+      <div class="boot-error-card">
+        <h2>جاوااسکریپت غیرفعال است</h2>
+        <p>برای استفاده از مِهرسی‌اِم باید جاوااسکریپت در مرورگر فعال باشد.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <script src="assets/js/core.js?v=4"></script>
+  <script src="assets/js/ui.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
+  <script>
+    // If the app never initialised (bundle failed to load/execute), surface a clear recovery screen.
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var ok = window.App && window.UI && document.querySelector("#statCustomers");
+        if (!ok) document.getElementById("bootError").hidden = false;
+      }, 1200);
+    });
+  </script>
 </body>
 </html>

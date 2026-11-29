@@ -6,9 +6,15 @@
   "scripts": {
     "start": "python3 -m http.server 8080 --bind 0.0.0.0",
     "dev": "python3 -m http.server 8080 --bind 0.0.0.0",
-    "test": "node test/smoke.js && node test/extended.js"
+    "test": "node test/smoke.js && node test/extended.js && node test/buttons.js && node test/resilience.js"
   },
-  "keywords": ["crm", "persian", "rtl", "dashboard", "vanilla-js"],
+  "keywords": [
+    "crm",
+    "persian",
+    "rtl",
+    "dashboard",
+    "vanilla-js"
+  ],
   "license": "MIT",
   "devDependencies": {
     "jsdom": "^26.0.0"

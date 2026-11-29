@@ -267,6 +267,11 @@
     return STAGES[0];
   }
 
+  function priorityOf(id) { return PRIORITY[id] || PRIORITY.medium; }
+  function taskStatusOf(id) { return TASK_STATUS[id] || TASK_STATUS.pending; }
+  function customerStatusOf(id) { return CUSTOMER_STATUS[id] || CUSTOMER_STATUS.lead; }
+  function meetingTypeOf(id) { return MEETING_TYPES[id] || MEETING_TYPES.meeting; }
+
   var CUSTOMER_STATUS = {
     active: { label: "فعال", cls: "badge-active" },
     lead: { label: "سرنخ", cls: "badge-lead" },
@@ -437,6 +442,138 @@
     };
   }
 
+  /* ---------------- Sanitizer ----------------
+     Guarantees that whatever is in storage (old versions, hand-edited JSON,
+     third-party imports) can never break rendering. */
+  function str(v, fallback) {
+    return typeof v === "string" ? v : (v == null ? (fallback || "") : String(v));
+  }
+
+  function numOr(v, fallback) {
+    var n = Number(v);
+    return isFinite(n) ? n : (fallback || 0);
+  }
+
+  function isoOr(v, fallback) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").slice(0, 10));
+    if (!m) return fallback;
+    var j = isoToJalali(m[1] + "-" + m[2] + "-" + m[3]);
+    return j ? m[1] + "-" + m[2] + "-" + m[3] : fallback;
+  }
+
+  function timeOr(v, fallback) {
+    return /^\d{1,2}:\d{2}$/.test(String(v || "")) ? String(v) : fallback;
+  }
+
+  function sanitize(data) {
+    var today = todayIso();
+    data = data && typeof data === "object" ? data : {};
+
+    data.settings = Object.assign({
+      name: "مدیر سیستم", role: "مدیر ارشد", company: "مِهرسی‌اِم",
+      currency: "تومان", theme: "light", sidebarCollapsed: false
+    }, (data.settings && typeof data.settings === "object") ? data.settings : {});
+
+    data.settings.name = str(data.settings.name, "مدیر سیستم").trim() || "مدیر سیستم";
+    data.settings.role = str(data.settings.role, "مدیر ارشد");
+    data.settings.company = str(data.settings.company, "مِهرسی‌اِم");
+    data.settings.currency = str(data.settings.currency, "تومان") || "تومان";
+    data.settings.theme = data.settings.theme === "dark" ? "dark" : "light";
+
+    var seenCustomers = {};
+
+    data.customers = (Array.isArray(data.customers) ? data.customers : []).filter(function (c) {
+      return c && typeof c === "object" && (c.name || c.company);
+    }).map(function (c, i) {
+      var id = str(c.id) || ("cus_" + i + "_" + Math.random().toString(36).slice(2, 6));
+      if (seenCustomers[id]) id = id + "_" + i;
+      seenCustomers[id] = true;
+      return {
+        id: id,
+        name: str(c.name, "بدون نام").trim() || "بدون نام",
+        company: str(c.company),
+        role: str(c.role),
+        phone: str(c.phone),
+        email: str(c.email),
+        city: str(c.city),
+        address: str(c.address),
+        status: CUSTOMER_STATUS[c.status] ? c.status : "lead",
+        source: str(c.source),
+        value: numOr(c.value, 0),
+        tags: Array.isArray(c.tags) ? c.tags.filter(function (t) { return typeof t === "string" && t.trim(); }).map(String) : [],
+        notes: str(c.notes),
+        createdAt: isoOr(c.createdAt, today)
+      };
+    });
+
+    var validStages = STAGES.map(function (x) { return x.id; });
+    var seenDeals = {};
+
+    data.deals = (Array.isArray(data.deals) ? data.deals : []).filter(function (d) {
+      return d && typeof d === "object";
+    }).map(function (d, i) {
+      var id = str(d.id) || ("deal_" + i + "_" + Math.random().toString(36).slice(2, 6));
+      if (seenDeals[id]) id = id + "_" + i;
+      seenDeals[id] = true;
+      var stage = validStages.indexOf(d.stage) !== -1 ? d.stage : "new";
+      var closed = stage === "won" || stage === "lost";
+      return {
+        id: id,
+        title: str(d.title, "فرصت فروش").trim() || "فرصت فروش",
+        customerId: d.customerId && seenCustomers[d.customerId] ? d.customerId : null,
+        amount: Math.max(0, numOr(d.amount, 0)),
+        stage: stage,
+        probability: Math.max(0, Math.min(100, numOr(d.probability, stageById(stage).probability))),
+        dueDate: isoOr(d.dueDate, addDays(today, 14)),
+        createdAt: isoOr(d.createdAt, today),
+        closedAt: closed ? isoOr(d.closedAt, today) : null,
+        notes: str(d.notes)
+      };
+    });
+
+    var seenTasks = {};
+    data.tasks = (Array.isArray(data.tasks) ? data.tasks : []).filter(function (t) {
+      return t && typeof t === "object" && t.title;
+    }).map(function (t, i) {
+      var id = str(t.id) || ("task_" + i + "_" + Math.random().toString(36).slice(2, 6));
+      if (seenTasks[id]) id = id + "_" + i;
+      seenTasks[id] = true;
+      return {
+        id: id,
+        title: str(t.title, "وظیفه").trim() || "وظیفه",
+        customerId: t.customerId && seenCustomers[t.customerId] ? t.customerId : null,
+        priority: PRIORITY[t.priority] ? t.priority : "medium",
+        status: TASK_STATUS[t.status] ? t.status : "pending",
+        dueDate: isoOr(t.dueDate, null),
+        notes: str(t.notes),
+        createdAt: isoOr(t.createdAt, today)
+      };
+    });
+
+    var seenMeetings = {};
+    data.meetings = (Array.isArray(data.meetings) ? data.meetings : []).filter(function (m) {
+      return m && typeof m === "object" && m.title;
+    }).map(function (m, i) {
+      var id = str(m.id) || ("meet_" + i + "_" + Math.random().toString(36).slice(2, 6));
+      if (seenMeetings[id]) id = id + "_" + i;
+      seenMeetings[id] = true;
+      return {
+        id: id,
+        title: str(m.title, "جلسه").trim() || "جلسه",
+        customerId: m.customerId && seenCustomers[m.customerId] ? m.customerId : null,
+        type: MEETING_TYPES[m.type] ? m.type : "meeting",
+        date: isoOr(m.date, today),
+        time: timeOr(m.time, "10:00"),
+        notes: str(m.notes),
+        done: !!m.done,
+        createdAt: isoOr(m.createdAt, today)
+      };
+    });
+
+    data.version = 2;
+    return data;
+  }
+
   /* ---------------- Store ---------------- */
   var KEY = "mehrcrm.v2";
 
@@ -451,12 +588,9 @@
       if (raw) {
         try {
           var parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.customers) && Array.isArray(parsed.deals)) {
-            parsed.tasks = parsed.tasks || [];
-            parsed.meetings = parsed.meetings || [];
-            parsed.settings = Object.assign({ name: "مدیر سیستم", role: "مدیر ارشد", company: "مِهرسی‌اِم", currency: "تومان", theme: "light", sidebarCollapsed: false }, parsed.settings || {});
-            this.data = parsed;
-            return parsed;
+          if (parsed && typeof parsed === "object" && (Array.isArray(parsed.customers) || Array.isArray(parsed.deals))) {
+            this.data = sanitize(parsed);
+            return this.data;
           }
         } catch (e) { /* fall through to seed */ }
       }
@@ -479,7 +613,7 @@
     },
 
     replace: function (data) {
-      this.data = data;
+      this.data = sanitize(data);
       return this.save();
     },
 
@@ -551,6 +685,11 @@
     jalaliMonthKey: jalaliMonthKey,
     STAGES: STAGES,
     stageById: stageById,
+    priorityOf: priorityOf,
+    taskStatusOf: taskStatusOf,
+    customerStatusOf: customerStatusOf,
+    meetingTypeOf: meetingTypeOf,
+    sanitize: sanitize,
     CUSTOMER_STATUS: CUSTOMER_STATUS,
     SOURCES: SOURCES,
     MEETING_TYPES: MEETING_TYPES,

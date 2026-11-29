@@ -17,7 +17,10 @@
   function toast(message, type) {
     type = type || "success";
     var stack = document.getElementById("toastStack");
-    if (!stack) return;
+    if (!stack) {
+      console.warn("[MehrCRM]", message);
+      return;
+    }
     var el = document.createElement("div");
     el.className = "toast toast-" + type;
     el.innerHTML = '<span class="toast-icon">' + (ICONS[type] || ICONS.info) + "</span><span class=\"toast-msg\"></span>";
@@ -71,6 +74,7 @@
       });
     }
 
+    if (!modalFoot) modalFoot = document.createElement("div");
     modalFoot.querySelectorAll("[data-submit]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var f = modalBody.querySelector("form");
@@ -228,7 +232,9 @@
   var themeColors = {};
 
   function readTheme() {
-    var cs = getComputedStyle(document.documentElement);
+    var cs;
+    try { cs = getComputedStyle(document.documentElement); } catch (e) { cs = null; }
+    if (!cs || typeof cs.getPropertyValue !== "function") cs = { getPropertyValue: function () { return ""; } };
     themeColors = {
       text: cs.getPropertyValue("--text").trim() || "#16203a",
       text3: cs.getPropertyValue("--text-3").trim() || "#8590a8",
@@ -245,6 +251,10 @@
   }
 
   function setupCanvas(canvas) {
+    if (!canvas || typeof canvas.getContext !== "function") return null;
+    var ctxTest = null;
+    try { ctxTest = canvas.getContext("2d"); } catch (e) { ctxTest = null; }
+    if (!ctxTest) return null;
     var rect = canvas.getBoundingClientRect();
     var w = Math.max(rect.width, 10);
     var h = Math.max(rect.height, 10);
@@ -336,6 +346,7 @@
   /* ---- area + bars combo ---- */
   function comboChart(canvas, cfg) {
     var c = setupCanvas(canvas);
+    if (!c) return;
     var ctx = c.ctx, W = c.w, H = c.h;
     var n = cfg.labels.length;
     var maxBar = niceMax(Math.max.apply(null, cfg.bars.concat([1])));
@@ -456,6 +467,7 @@
   /* ---- vertical bars ---- */
   function barChart(canvas, cfg) {
     var c = setupCanvas(canvas);
+    if (!c) return;
     var ctx = c.ctx, W = c.w, H = c.h;
     var n = cfg.values.length;
     var max = niceMax(Math.max.apply(null, cfg.values.concat([1])));
@@ -515,6 +527,7 @@
   /* ---- doughnut ---- */
   function doughnutChart(canvas, cfg) {
     var c = setupCanvas(canvas);
+    if (!c) return;
     var ctx = c.ctx, W = c.w, H = c.h;
     var cx = W / 2, cy = H / 2;
     var R = Math.min(W, H) / 2 - 10;
@@ -574,6 +587,7 @@
   function sparkline(canvas, values, color) {
     if (!values || values.length < 2) return;
     var c = setupCanvas(canvas);
+    if (!c) return;
     var ctx = c.ctx, W = c.w, H = c.h;
     var max = Math.max.apply(null, values);
     var min = Math.min.apply(null, values);
@@ -642,7 +656,7 @@
     if (!canvas) return;
     registry = registry.filter(function (r) { return r.canvas !== canvas; });
     registry.push({ canvas: canvas, cfg: cfg, fn: fn });
-    fn(canvas, cfg);
+    try { fn(canvas, cfg); } catch (e) { console.warn("chart draw error", e); }
   }
 
   function clearRegistry() { registry = []; }
@@ -653,7 +667,7 @@
 
   /* ---------------- Form helpers ---------------- */
   function fieldError(input, message) {
-    var field = input.closest(".field");
+    var field = input && input.closest ? input.closest(".field") : null;
     if (!field) return;
     field.classList.add("has-error");
     var err = field.querySelector(".field-error");

@@ -57,7 +57,7 @@
     return '<div class="avatar ' + (cls || "") + '" style="' + A.avatarStyle(name) + '">' + esc(A.initials(name)) + "</div>";
   }
   function statusBadge(status) {
-    var st = A.CUSTOMER_STATUS[status] || A.CUSTOMER_STATUS.active;
+    var st = A.customerStatusOf(status);
     return '<span class="badge ' + st.cls + '">' + st.label + "</span>";
   }
   function todayIso() { return A.todayIso(); }
@@ -103,21 +103,59 @@
     if (main) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function renderCurrent() {
-    UI.charts.clear();
-    switch (state.view) {
-      case "dashboard": renderDashboard(); break;
-      case "customers": renderCustomers(); break;
-      case "sales": renderSales(); break;
-      case "tasks": renderTasks(); break;
-      case "meetings": renderMeetings(); break;
-      case "reports": renderReports(); break;
-      case "settings": renderSettings(); break;
+  /* A single failing section must never freeze the whole interface:
+     each step is isolated, and errors are reported once per message. */
+  var lastErrorShown = "";
+  function guard(label, fn) {
+    try {
+      fn();
+      return true;
+    } catch (err) {
+      var msg = label + ": " + (err && err.message ? err.message : err);
+      if (msg !== lastErrorShown) {
+        lastErrorShown = msg;
+        console.error("[MehrCRM]", msg, err);
+        try {
+          UI.toast("خطایی در بخش " + label + " رخ داد؛ سایر بخش‌ها فعال هستند.", "error");
+        } catch (e) { /* UI may not be ready */ }
+      }
+      return false;
     }
-    updateChrome();
   }
 
-  function renderAll() { renderCurrent(); }
+  function renderCurrent() {
+    try { UI.charts.clear(); } catch (e) { /* ignore */ }
+    var renderers = {
+      dashboard: renderDashboard,
+      customers: renderCustomers,
+      sales: renderSales,
+      tasks: renderTasks,
+      meetings: renderMeetings,
+      reports: renderReports,
+      settings: renderSettings
+    };
+    guard(state.view, renderers[state.view] || function () {});
+    guard("نوار وضعیت", updateChrome);
+  }
+
+  function renderAll() {
+    renderCurrent();
+    if (state.drawerCustomer) guard("کشوی مشتری", refreshDrawer);
+  }
+
+  /* Last-resort recovery: wipe storage and reload the app with seed data. */
+  function hardReset() {
+    try { localStorage.removeItem("mehrcrm.v2"); } catch (e) { /* ignore */ }
+    S.data = A.buildSeed();
+    try { S.save(); } catch (e) { /* ignore: storage blocked */ }
+    state.drawerCustomer = null;
+    try { UI.closeDrawer(); UI.closeModal(); } catch (e) { /* ignore */ }
+    document.documentElement.dataset.theme = "light";
+    document.body.classList.remove("sidebar-collapsed", "sidebar-open", "no-scroll");
+    renderAll();
+    UI.toast("داده‌ها بازنشانی شد؛ همه بخش‌ها دوباره فعال شدند.", "success");
+  }
+
 
   /* ================= MONEY / SERIES HELPERS ================= */
   function lastJalaliMonths(count) {
@@ -262,7 +300,7 @@
       .sort(function (a, b) { return (a.dueDate || "9999").localeCompare(b.dueDate || "9999"); }).slice(0, 5);
     $("#upcomingTasks").innerHTML = tlist.length ? tlist.map(function (t) {
       var late = t.dueDate && t.dueDate < today;
-      return '<li class="task-mini"><span class="priority-dot ' + t.priority + '"></span>' +
+      return '<li class="task-mini"><span class="priority-dot ' + (A.priorityOf(t.priority) && t.priority) + '"></span>' +
         '<span class="task-mini-main"><strong>' + esc(t.title) + '</strong><span>' + esc(customerName(t.customerId)) + "</span></span>" +
         '<span class="badge badge-no-dot ' + (late ? "badge-rose" : "badge-indigo") + '">' + A.relativeDay(t.dueDate) + "</span></li>";
     }).join("") : '<li class="empty-inline">وظیفه‌ای در انتظار نیست. آفرین!</li>';
@@ -272,7 +310,7 @@
       .sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); })
       .filter(function (m) { return m.date >= today; }).slice(0, 4);
     $("#upcomingMeetings").innerHTML = mlist.length ? mlist.map(function (m) {
-      var t = A.MEETING_TYPES[m.type] || A.MEETING_TYPES.meeting;
+      var t = A.meetingTypeOf(m.type);
       return '<li class="meeting-mini ' + (m.date === today ? "warn" : "") + '">' +
         '<span class="badge badge-no-dot badge-' + t.cls + '">' + t.label + "</span>" +
         '<span class="meeting-mini-main"><strong>' + esc(m.title) + '</strong><span>' + esc(customerName(m.customerId)) + "</span></span>" +
@@ -351,7 +389,7 @@
     $("#customersCountLabel").textContent = "نمایش " + fa(list.length) + " از " + fa(S.data.customers.length) + " مشتری";
 
     grid.innerHTML = list.map(function (c, i) {
-      var st = A.CUSTOMER_STATUS[c.status] || A.CUSTOMER_STATUS.active;
+      var st = A.customerStatusOf(c.status);
       var stats = customerDealStats(c.id);
       return '<article class="customer-card" data-action="open-customer" data-id="' + c.id + '" style="animation-delay:' + Math.min(i * 22, 320) + 'ms">' +
         '<div class="customer-top">' +
@@ -390,7 +428,7 @@
     var tasks = S.data.tasks.filter(function (t) { return t.customerId === id && t.status !== "done"; });
     var meetings = S.data.meetings.filter(function (m) { return m.customerId === id && !m.done; })
       .sort(function (a, b) { return a.date.localeCompare(b.date); });
-    var st = A.CUSTOMER_STATUS[c.status] || A.CUSTOMER_STATUS.active;
+    var st = A.customerStatusOf(c.status);
 
     var html =
       '<div class="drawer-head">' +
@@ -438,7 +476,7 @@
         '<div class="detail-section">' +
           '<div class="detail-section-title">وظایف باز (' + fa(tasks.length) + ")</div>" +
           (tasks.length ? tasks.map(function (t) {
-            return '<div class="related-item"><span class="priority-dot ' + t.priority + '"></span>' +
+            return '<div class="related-item"><span class="priority-dot ' + (A.priorityOf(t.priority) && t.priority) + '"></span>' +
               '<span class="related-main"><strong>' + esc(t.title) + "</strong><span>" + A.relativeDay(t.dueDate) + "</span></span>" +
               '<button class="mini-btn" data-action="complete-task" data-id="' + t.id + '" title="انجام شد">' + I.check + "</button></div>";
           }).join("") : '<div class="empty-inline">وظیفه بازی وجود ندارد.</div>') +
@@ -447,7 +485,7 @@
         '<div class="detail-section">' +
           '<div class="detail-section-title">جلسات پیش‌رو (' + fa(meetings.length) + ")</div>" +
           (meetings.length ? meetings.map(function (m) {
-            return '<div class="related-item"><span class="tm-dot" style="width:8px;height:8px;border-radius:50%;background:' + (A.MEETING_TYPES[m.type] || {}).color + '"></span>' +
+            return '<div class="related-item"><span class="tm-dot" style="width:8px;height:8px;border-radius:50%;background:' + A.meetingTypeOf(m.type).color + '"></span>' +
               '<span class="related-main"><strong>' + esc(m.title) + "</strong><span>" + A.formatJalali(m.date) + " · " + A.formatTime(m.time) + "</span></span></div>";
           }).join("") : '<div class="empty-inline">جلسه‌ای برنامه‌ریزی نشده است.</div>') +
         "</div>" +
@@ -471,7 +509,7 @@
   function customerFormHtml(c) {
     c = c || {};
     var statusOpts = Object.keys(A.CUSTOMER_STATUS).map(function (k) {
-      return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + A.CUSTOMER_STATUS[k].label + "</option>";
+      return '<option value="' + k + '"' + (c.status === k ? " selected" : "") + ">" + A.customerStatusOf(k).label + "</option>";
     }).join("");
     var sourceOpts = A.SOURCES.map(function (s) {
       return '<option value="' + esc(s) + '"' + (c.source === s ? " selected" : "") + ">" + esc(s) + "</option>";
@@ -777,15 +815,15 @@
         '<div class="task-main">' +
           '<span class="task-title">' + esc(t.title) + "</span>" +
           '<span class="task-sub">' +
-            '<span class="priority-dot ' + t.priority + '" style="display:inline-block;vertical-align:middle"></span>' +
-            A.PRIORITY[t.priority].label +
+            '<span class="priority-dot ' + (A.priorityOf(t.priority) && t.priority) + '" style="display:inline-block;vertical-align:middle"></span>' +
+            A.priorityOf(t.priority).label +
             '<span class="sep"></span>' + esc(customerName(t.customerId)) +
             '<span class="sep"></span><span class="' + cls + '">' + (due ? A.formatJalali(due) + note : "بدون موعد") + "</span>" +
           "</span>" +
         "</div>" +
         '<select class="select status-select" data-action="task-status" data-id="' + t.id + '" title="وضعیت">' +
           Object.keys(A.TASK_STATUS).map(function (k) {
-            return '<option value="' + k + '"' + (t.status === k ? " selected" : "") + ">" + A.TASK_STATUS[k].label + "</option>";
+            return '<option value="' + k + '"' + (t.status === k ? " selected" : "") + ">" + A.taskStatusOf(k).label + "</option>";
           }).join("") +
         "</select>" +
         '<div class="task-actions">' +
@@ -804,10 +842,10 @@
       return '<option value="' + c.id + '"' + (tk.customerId === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
     }).join("");
     var prioOptions = Object.keys(A.PRIORITY).map(function (k) {
-      return '<option value="' + k + '"' + (tk.priority === k ? " selected" : "") + ">" + A.PRIORITY[k].label + "</option>";
+      return '<option value="' + k + '"' + (tk.priority === k ? " selected" : "") + ">" + A.priorityOf(k).label + "</option>";
     }).join("");
     var statusOptions = Object.keys(A.TASK_STATUS).map(function (k) {
-      return '<option value="' + k + '"' + (tk.status === k ? " selected" : "") + ">" + A.TASK_STATUS[k].label + "</option>";
+      return '<option value="' + k + '"' + (tk.status === k ? " selected" : "") + ">" + A.taskStatusOf(k).label + "</option>";
     }).join("");
     return '<form id="taskForm" novalidate><div class="form-grid">' +
       field("title", "عنوان وظیفه", '<input type="text" id="f-title" name="title" maxlength="90" placeholder="مثال: ارسال پیش‌فاکتور نهایی" value="' + esc(tk.title || "") + '" />', true, true) +
@@ -927,7 +965,7 @@
     if (A.isoWeekday(iso) === 6) cls.push("friday");
     var items = byDate[iso] || [];
     var dots = items.slice(0, 3).map(function (m) {
-      return '<i style="background:' + (A.MEETING_TYPES[m.type] || {}).color + '"></i>';
+      return '<i style="background:' + A.meetingTypeOf(m.type).color + '"></i>';
     }).join("");
     return '<button class="' + cls.join(" ") + '" data-action="cal-select" data-date="' + iso + '">' +
       "<span>" + fa(dayNum) + "</span>" +
@@ -957,7 +995,7 @@
 
     var wrap = $("#meetingsTimeline");
     wrap.innerHTML = filtered.map(function (m, i) {
-      var t = A.MEETING_TYPES[m.type] || A.MEETING_TYPES.meeting;
+      var t = A.meetingTypeOf(m.type);
       var dotCls = m.done ? "done" : (m.date < today ? "over" : (m.date === today ? "warn" : ""));
       return '<li class="timeline-item" style="animation-delay:' + Math.min(i * 25, 300) + 'ms">' +
         '<span class="tl-dot ' + dotCls + '"></span>' +
@@ -988,7 +1026,7 @@
       return '<option value="' + c.id + '"' + (mt.customerId === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
     }).join("");
     var typeOptions = Object.keys(A.MEETING_TYPES).map(function (k) {
-      return '<option value="' + k + '"' + (mt.type === k ? " selected" : "") + ">" + A.MEETING_TYPES[k].label + "</option>";
+      return '<option value="' + k + '"' + (mt.type === k ? " selected" : "") + ">" + A.meetingTypeOf(k).label + "</option>";
     }).join("");
     return '<form id="meetingForm" novalidate><div class="form-grid">' +
       field("title", "عنوان جلسه / یادآوری", '<input type="text" id="f-title" name="title" maxlength="90" placeholder="مثال: جلسه ارائه پیشنهاد" value="' + esc(mt.title || "") + '" />', true, true) +
@@ -1065,7 +1103,7 @@
     var statusColors = { active: "#10b981", lead: "#f59e0b", inactive: "#94a3b8" };
     var statusData = Object.keys(A.CUSTOMER_STATUS).map(function (k) {
       return {
-        label: A.CUSTOMER_STATUS[k].label,
+        label: A.customerStatusOf(k).label,
         value: d.customers.filter(function (c) { return c.status === k; }).length,
         color: statusColors[k]
       };
@@ -1216,6 +1254,7 @@
     "delete-customer": function (el) { deleteCustomer(el.dataset.id); },
     "open-customer": function (el) { openCustomerDrawer(el.dataset.id); },
     "close-drawer": function () { state.drawerCustomer = null; UI.closeDrawer(); },
+    "close-modal": function () { UI.closeModal(); },
     "new-deal": function (el) { openDealForm(null, el.dataset.stage); },
     "new-deal-for": function (el) { openDealForm(null, "new", el.dataset.id); },
     "edit-deal": function (el) { openDealForm(el.dataset.id); },
@@ -1313,6 +1352,15 @@
         }
       });
     },
+    "hard-reset": function () {
+      UI.confirm({
+        title: "بازنشانی کامل برنامه",
+        text: "داده‌های ذخیره‌شده پاک و مجموعه داده نمونه بازگردانی می‌شود. اگر بخشی از برنامه درست کار نمی‌کند، این گزینه آن را برطرف می‌کند.",
+        okText: "بازنشانی",
+        danger: false,
+        onConfirm: hardReset
+      });
+    },
     "reset-data": function () {
       UI.confirm({
         title: "پاک کردن همه داده‌ها",
@@ -1405,7 +1453,7 @@
           t.status = sel.value;
           S.save();
           renderAll();
-          UI.toast("وضعیت وظیفه به «" + A.TASK_STATUS[sel.value].label + "» تغییر کرد.", "success");
+          UI.toast("وضعیت وظیفه به «" + A.taskStatusOf(sel.value).label + "» تغییر کرد.", "success");
         }
       }
     });
@@ -1525,22 +1573,80 @@
     };
   }
 
+  /* ================= GLOBAL SAFETY NET ================= */
+  var reportedErrors = {};
+  window.addEventListener("error", function (e) {
+    var key = (e && e.message) || "unknown";
+    if (reportedErrors[key]) return;
+    reportedErrors[key] = true;
+    console.error("[MehrCRM] uncaught:", key, e && e.error);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    console.error("[MehrCRM] unhandled rejection:", e && e.reason);
+  });
+
   /* ================= INIT ================= */
   function init() {
-    S.load();
+    try {
+      S.load();
+    } catch (e) {
+      console.error("[MehrCRM] load failed, starting fresh", e);
+      S.data = A.buildSeed();
+    }
+    if (!S.data) S.data = A.buildSeed();
+    try {
+      S.data = A.sanitize(S.data);
+      S.save();
+    } catch (e) {
+      console.error("[MehrCRM] sanitize failed, starting fresh", e);
+      S.data = A.buildSeed();
+      S.save();
+    }
+
     UI.init();
     var s = S.data.settings;
     document.documentElement.dataset.theme = s.theme === "dark" ? "dark" : "light";
     if (s.sidebarCollapsed && window.innerWidth > 968) document.body.classList.add("sidebar-collapsed");
 
-    bindEvents();
+    try {
+      ensureCal();
+    } catch (e) { /* calendar state is created lazily too */ }
+
+    try {
+      bindEvents();
+    } catch (e) {
+      console.error("[MehrCRM] event binding failed", e);
+    }
+
+    guard("راه‌اندازی", injectFab);
     renderAll();
-    ensureCal();
-    injectFab();
+
+    // Watchdog: if the first paint produced nothing (e.g. a stale/corrupt bundle
+    // state or a third-party script clash), recover automatically instead of
+    // leaving the user with a dead, unclickable interface.
+    setTimeout(function () {
+      var stat = $("#statCustomers");
+      var cards = document.querySelectorAll(".customer-card").length;
+      var dead = !stat || !stat.textContent || (stat.textContent === "۰" && cards === 0);
+      if (dead) {
+        console.warn("[MehrCRM] empty first paint — recovering");
+        try { hardReset(); } catch (e) { console.error("[MehrCRM] recovery failed", e); }
+        var overlay = document.getElementById("modalOverlay");
+        if (overlay && !overlay.hidden) UI.closeModal();
+        document.body.classList.remove("no-scroll");
+      }
+    }, 800);
 
     // welcome hint on first visit
-    if (!localStorage.getItem("mehrcrm.seen")) {
-      try { localStorage.setItem("mehrcrm.seen", "1"); } catch (e) {}
+    // first-visit hint — storage may be blocked entirely (private mode), so never assume it works
+    var firstVisit = false;
+    try {
+      firstVisit = !localStorage.getItem("mehrcrm.seen");
+      localStorage.setItem("mehrcrm.seen", "1");
+    } catch (e) {
+      firstVisit = false;
+    }
+    if (firstVisit) {
       setTimeout(function () {
         UI.toast("به مِهرسی‌اِم خوش آمدید! داده‌های نمونه آماده بررسی است.", "info");
       }, 600);

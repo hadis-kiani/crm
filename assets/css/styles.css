@@ -1726,3 +1726,32 @@ input[type="date"], input[type="time"], input[type="number"] { font-variant-nume
   .card-foot-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card-foot-stats strong { font-size: 0.86rem; }
 }
+
+/* ================= BOOT FALLBACK ================= */
+.boot-error {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg);
+}
+.boot-error[hidden] { display: none !important; }
+.boot-error-card {
+  max-width: 460px;
+  width: 100%;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.boot-error-card h2 { font-size: 1.1rem; }
+.boot-error-card p { font-size: 0.85rem; color: var(--text-2); line-height: 1.9; }
+.boot-error-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
