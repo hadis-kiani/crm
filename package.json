@@ -1,0 +1,16 @@
+{
+  "name": "mehrcrm",
+  "version": "2.0.0",
+  "private": true,
+  "description": "مِهرسی‌اِم — سیستم مدیریت ارتباط با مشتریان (CRM) فارسی و راست‌چین با HTML، CSS و JavaScript خالص",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 0.0.0.0",
+    "dev": "python3 -m http.server 8080 --bind 0.0.0.0",
+    "test": "node test/smoke.js && node test/extended.js"
+  },
+  "keywords": ["crm", "persian", "rtl", "dashboard", "vanilla-js"],
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

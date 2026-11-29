@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1f2937" />
+  <title>مِهرسی‌اِم | سیستم مدیریت ارتباط با مشتریان</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%D9%85%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <div id="sidebarOverlay" class="sidebar-overlay" data-action="close-sidebar"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>مِهرسی‌اِم</strong>
+        <span>مدیریت ارتباط با مشتریان</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">فضای کاری</span>
+      <button class="nav-item is-active" data-action="navigate" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>داشبورد</span>
+      </button>
+      <button class="nav-item" data-action="navigate" data-view="customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>مشتریان</span>
+        <span class="nav-badge" id="navCustomersCount">۰</span>
+      </button>
+      <button class="nav-item" data-action="navigate" data-view="sales">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+        <span>پیگیری فروش</span>
+      </button>
+      <button class="nav-item" data-action="navigate" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>وظایف</span>
+        <span class="nav-badge" id="navTasksCount">۰</span>
+      </button>
+      <button class="nav-item" data-action="navigate" data-view="meetings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>
+        <span>جلسات و یادآوری</span>
+        <span class="nav-badge" id="navMeetingsCount">۰</span>
+      </button>
+      <span class="nav-label">تحلیل و تنظیمات</span>
+      <button class="nav-item" data-action="navigate" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>گزارش‌ها و نمودارها</span>
+      </button>
+      <button class="nav-item" data-action="navigate" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>تنظیمات</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1-6.3-4.6L5.7 21 8 14 2 9.4h7.6z"/></svg>
+      </div>
+      <p>نسخه حرفه‌ای</p>
+      <span>تمام اطلاعات به‌صورت امن در مرورگر شما ذخیره می‌شود.</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar avatar-sm" id="sidebarAvatar">م</div>
+      <div class="sidebar-user-info">
+        <strong id="sidebarUserName">مدیر سیستم</strong>
+        <span>مدیر ارشد</span>
+      </div>
+      <button class="icon-btn icon-btn-ghost" data-action="toggle-theme" title="تغییر پوسته">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================= MAIN ======================= -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="icon-btn menu-toggle" data-action="open-sidebar" title="منو">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="globalSearch" placeholder="جستجوی مشتری، شماره تماس، شرکت..." autocomplete="off" />
+          <button class="search-clear" id="searchClear" data-action="clear-search" title="پاک کردن">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-left">
+        <div class="topbar-date" id="topbarDate"></div>
+        <button class="icon-btn" data-action="go-tasks" title="وظایف" id="topbarTasksBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="dot-badge" id="alertsBadge">۰</span>
+        </button>
+        <button class="btn btn-primary" data-action="new-customer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>مشتری جدید</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ==================== VIEW: DASHBOARD ==================== -->
+      <section class="view is-active" data-view="dashboard">
+        <div class="view-head">
+          <div>
+            <h1>داشبورد</h1>
+            <p class="muted" id="dashboardGreeting">نگاهی سریع به وضعیت کسب‌وکار شما</p>
+          </div>
+          <div class="range-switch" data-range-switch>
+            <button class="range-btn" data-range="30">۳۰ روز</button>
+            <button class="range-btn is-active" data-range="90">۹۰ روز</button>
+            <button class="range-btn" data-range="365">۱ سال</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card stat-indigo">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">کل مشتریان</span>
+              <strong class="stat-value" id="statCustomers">۰</strong>
+              <span class="stat-trend" id="statCustomersTrend"></span>
+            </div>
+            <canvas class="sparkline" data-spark="customers" width="160" height="48"></canvas>
+          </article>
+
+          <article class="stat-card stat-emerald">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">ارزش کل معاملات (تومان)</span>
+              <strong class="stat-value" id="statRevenue">۰</strong>
+              <span class="stat-trend" id="statRevenueTrend"></span>
+            </div>
+            <canvas class="sparkline" data-spark="revenue" width="160" height="48"></canvas>
+          </article>
+
+          <article class="stat-card stat-amber">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">معاملات در جریان</span>
+              <strong class="stat-value" id="statOpenDeals">۰</strong>
+              <span class="stat-trend" id="statOpenDealsTrend"></span>
+            </div>
+            <canvas class="sparkline" data-spark="deals" width="160" height="48"></canvas>
+          </article>
+
+          <article class="stat-card stat-rose">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">وظایف در انتظار</span>
+              <strong class="stat-value" id="statPendingTasks">۰</strong>
+              <span class="stat-trend" id="statPendingTasksTrend"></span>
+            </div>
+            <canvas class="sparkline" data-spark="tasks" width="160" height="48"></canvas>
+          </article>
+        </div>
+
+        <div class="grid-2-1">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>روند فروش</h2>
+                <p class="muted">مقایسه درآمد و تعداد معاملات در ماه‌های گذشته</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><i class="legend-dot bg-indigo"></i>درآمد</span>
+                <span class="legend-item"><i class="legend-dot bg-emerald"></i>تعداد معامله</span>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-lg">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>قیف فروش</h2>
+                <p class="muted">توزیع معاملات در مراحل</p>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-md">
+              <canvas id="pipelineChart"></canvas>
+            </div>
+            <ul class="mini-list" id="pipelineSummary"></ul>
+          </article>
+        </div>
+
+        <div class="grid-1-1-1">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>آخرین مشتریان</h2>
+                <p class="muted">به‌تازگی اضافه شده‌اند</p>
+              </div>
+              <button class="link-btn" data-action="navigate" data-view="customers">مشاهده همه</button>
+            </div>
+            <div class="recent-customers" id="recentCustomers"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>وظایف پیش‌رو</h2>
+                <p class="muted">نزدیک‌ترین موعدها</p>
+              </div>
+              <button class="link-btn" data-action="navigate" data-view="tasks">همه وظایف</button>
+            </div>
+            <ul class="task-mini-list" id="upcomingTasks"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>جلسات و یادآوری‌ها</h2>
+                <p class="muted">برنامه امروز و روزهای آینده</p>
+              </div>
+              <button class="link-btn" data-action="navigate" data-view="meetings">تقویم</button>
+            </div>
+            <ul class="meeting-list" id="upcomingMeetings"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CUSTOMERS ==================== -->
+      <section class="view" data-view="customers">
+        <div class="view-head">
+          <div>
+            <h1>مشتریان</h1>
+            <p class="muted" id="customersSubtitle">مدیریت کامل اطلاعات مشتریان و راه‌های ارتباطی</p>
+          </div>
+          <div class="view-head-actions">
+            <button class="btn btn-ghost" data-action="export-customers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>خروجی CSV</span>
+            </button>
+            <button class="btn btn-primary" data-action="new-customer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>افزودن مشتری</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <div class="chip-group" id="customerStatusFilter">
+              <button class="chip is-active" data-filter-status="all">همه</button>
+              <button class="chip" data-filter-status="active">فعال</button>
+              <button class="chip" data-filter-status="lead">سرنخ</button>
+              <button class="chip" data-filter-status="inactive">غیرفعال</button>
+            </div>
+            <select class="select" id="customerSort">
+              <option value="newest">جدیدترین</option>
+              <option value="oldest">قدیمی‌ترین</option>
+              <option value="name">نام (الفبا)</option>
+              <option value="value">بیشترین ارزش</option>
+            </select>
+          </div>
+          <span class="toolbar-count" id="customersCountLabel"></span>
+        </div>
+
+        <div class="customer-grid" id="customersGrid"></div>
+        <div class="empty-state" id="customersEmpty" hidden>
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          </div>
+          <h3>هنوز مشتری‌ای پیدا نشد</h3>
+          <p>اولین مشتری خود را اضافه کنید یا فیلترها را تغییر دهید.</p>
+          <button class="btn btn-primary" data-action="new-customer">افزودن مشتری</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SALES ==================== -->
+      <section class="view" data-view="sales">
+        <div class="view-head">
+          <div>
+            <h1>پیگیری فروش</h1>
+            <p class="muted">مدیریت فرصت‌های فروش در قالب یک قیف بصری</p>
+          </div>
+          <div class="view-head-actions">
+            <div class="summary-pill">
+              <span>ارزش قیف</span>
+              <strong id="pipelineValue">۰ تومان</strong>
+            </div>
+            <button class="btn btn-primary" data-action="new-deal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>فرصت فروش جدید</span>
+            </button>
+          </div>
+        </div>
+        <div class="pipeline-board" id="pipelineBoard"></div>
+      </section>
+
+      <!-- ==================== VIEW: TASKS ==================== -->
+      <section class="view" data-view="tasks">
+        <div class="view-head">
+          <div>
+            <h1>وظایف</h1>
+            <p class="muted">کارهای تیم خود را سازمان‌دهی و پیگیری کنید</p>
+          </div>
+          <button class="btn btn-primary" data-action="new-task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>وظیفه جدید</span>
+          </button>
+        </div>
+
+        <div class="stats-grid stats-grid-sm">
+          <article class="stat-card stat-rose stat-flat">
+            <div class="stat-body"><span class="stat-label">در انتظار</span><strong class="stat-value" id="taskStatPending">۰</strong></div>
+          </article>
+          <article class="stat-card stat-amber stat-flat">
+            <div class="stat-body"><span class="stat-label">در حال انجام</span><strong class="stat-value" id="taskStatProgress">۰</strong></div>
+          </article>
+          <article class="stat-card stat-emerald stat-flat">
+            <div class="stat-body"><span class="stat-label">انجام‌شده</span><strong class="stat-value" id="taskStatDone">۰</strong></div>
+          </article>
+          <article class="stat-card stat-indigo stat-flat">
+            <div class="stat-body"><span class="stat-label">دارای تأخیر</span><strong class="stat-value" id="taskStatLate">۰</strong></div>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="toolbar toolbar-flat">
+            <div class="chip-group" id="taskPriorityFilter">
+              <button class="chip is-active" data-filter-priority="all">همه اولویت‌ها</button>
+              <button class="chip" data-filter-priority="high">بالا</button>
+              <button class="chip" data-filter-priority="medium">متوسط</button>
+              <button class="chip" data-filter-priority="low">پایین</button>
+            </div>
+            <select class="select" id="taskSort">
+              <option value="due">نزدیک‌ترین موعد</option>
+              <option value="priority">اولویت</option>
+              <option value="newest">جدیدترین</option>
+            </select>
+          </div>
+          <ul class="task-list" id="taskList"></ul>
+          <div class="empty-state empty-sm" id="tasksEmpty" hidden>
+            <h3>وظیفه‌ای وجود ندارد</h3>
+            <p>برای پیگیری کارها یک وظیفه جدید بسازید.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MEETINGS ==================== -->
+      <section class="view" data-view="meetings">
+        <div class="view-head">
+          <div>
+            <h1>جلسات و یادآوری‌ها</h1>
+            <p class="muted">تقویم جلسات، تماس‌ها و یادآوری‌های مهم</p>
+          </div>
+          <button class="btn btn-primary" data-action="new-meeting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>جلسه جدید</span>
+          </button>
+        </div>
+
+        <div class="meetings-layout">
+          <article class="card calendar-card">
+            <div class="calendar-head">
+              <div class="calendar-title">
+                <button class="icon-btn icon-btn-ghost" data-action="cal-prev" title="ماه قبل">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <strong id="calendarTitle">—</strong>
+                <button class="icon-btn icon-btn-ghost" data-action="cal-next" title="ماه بعد">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+              </div>
+              <button class="link-btn" data-action="cal-today">برو به امروز</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="meetingsListTitle">برنامه‌ها</h2>
+                <p class="muted" id="meetingsListSubtitle">جلسات پیش‌رو</p>
+              </div>
+            </div>
+            <ul class="meeting-timeline" id="meetingsTimeline"></ul>
+            <div class="empty-state empty-sm" id="meetingsEmpty" hidden>
+              <h3>برنامه‌ای ثبت نشده</h3>
+              <p>یک جلسه یا یادآوری جدید بسازید.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: REPORTS ==================== -->
+      <section class="view" data-view="reports">
+        <div class="view-head">
+          <div>
+            <h1>گزارش‌ها و نمودارها</h1>
+            <p class="muted">تحلیل عملکرد فروش و رفتار مشتریان</p>
+          </div>
+          <div class="view-head-actions">
+            <button class="btn btn-ghost" data-action="print-report">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+              <span>چاپ گزارش</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid stats-grid-sm">
+          <article class="stat-card stat-indigo stat-flat">
+            <div class="stat-body"><span class="stat-label">نرخ تبدیل سرنخ</span><strong class="stat-value" id="reportConversion">۰٪</strong></div>
+          </article>
+          <article class="stat-card stat-emerald stat-flat">
+            <div class="stat-body"><span class="stat-label">میانگین ارزش مشتری</span><strong class="stat-value" id="reportAvgValue">۰</strong></div>
+          </article>
+          <article class="stat-card stat-amber stat-flat">
+            <div class="stat-body"><span class="stat-label">معاملات برنده</span><strong class="stat-value" id="reportWon">۰</strong></div>
+          </article>
+          <article class="stat-card stat-rose stat-flat">
+            <div class="stat-body"><span class="stat-label">نرخ از دست رفتن</span><strong class="stat-value" id="reportLoss">۰٪</strong></div>
+          </article>
+        </div>
+
+        <div class="grid-1-1">
+          <article class="card">
+            <div class="card-head">
+              <div><h2>مشتریان بر اساس وضعیت</h2><p class="muted">ترکیب پرتفوی مشتریان</p></div>
+            </div>
+            <div class="chart-wrap chart-wrap-md"><canvas id="statusChart"></canvas></div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <div><h2>منبع آشنایی مشتریان</h2><p class="muted">کانال‌های جذب</p></div>
+            </div>
+            <div class="chart-wrap chart-wrap-md"><canvas id="sourceChart"></canvas></div>
+          </article>
+        </div>
+
+        <div class="grid-2-1">
+          <article class="card">
+            <div class="card-head">
+              <div><h2>درآمد ماهانه</h2><p class="muted">مجموع معاملات موفق به تفکیک ماه</p></div>
+            </div>
+            <div class="chart-wrap chart-wrap-lg"><canvas id="monthlyRevenueChart"></canvas></div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <div><h2>برترین مشتریان</h2><p class="muted">بر اساس ارزش معاملات</p></div>
+            </div>
+            <div class="top-customers" id="topCustomers"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SETTINGS ==================== -->
+      <section class="view" data-view="settings">
+        <div class="view-head">
+          <div>
+            <h1>تنظیمات</h1>
+            <p class="muted">شخصی‌سازی پروفایل و مدیریت داده‌ها</p>
+          </div>
+        </div>
+
+        <div class="grid-1-1">
+          <article class="card">
+            <div class="card-head"><div><h2>پروفایل کاربر</h2><p class="muted">این اطلاعات در هدر و منو نمایش داده می‌شود</p></div></div>
+            <form id="profileForm" class="form-grid" novalidate>
+              <div class="field">
+                <label for="profileName">نام و نام خانوادگی</label>
+                <input type="text" id="profileName" name="name" required maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="profileRole">عنوان شغلی</label>
+                <input type="text" id="profileRole" name="role" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="profileCompany">نام سازمان</label>
+                <input type="text" id="profileCompany" name="company" maxlength="80" />
+              </div>
+              <div class="field">
+                <label for="profileCurrency">واحد پول</label>
+                <select id="profileCurrency" name="currency">
+                  <option value="تومان">تومان</option>
+                  <option value="هزار تومان">هزار تومان</option>
+                  <option value="ریال">ریال</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h2>ظاهر و داده‌ها</h2><p class="muted">مدیریت پوسته و نسخه پشتیبان</p></div></div>
+            <div class="settings-row">
+              <div>
+                <strong>پوسته تاریک</strong>
+                <span class="muted">حالت نمایش کم‌نور برای شب</span>
+              </div>
+              <button class="switch" id="themeSwitch" data-action="toggle-theme" role="switch" aria-checked="false">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong>نمایش نوار کناری جمع‌شده</strong>
+                <span class="muted">در نمایشگرهای بزرگ</span>
+              </div>
+              <button class="switch" id="sidebarSwitch" data-action="toggle-sidebar-collapse" role="switch" aria-checked="false">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+            <hr class="divider" />
+            <div class="settings-actions">
+              <button class="btn btn-ghost" data-action="export-backup">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>دانلود پشتیبان (JSON)</span>
+              </button>
+              <label class="btn btn-ghost file-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5M12 4v12"/></svg>
+                <span>بازیابی از فایل</span>
+                <input type="file" accept="application/json,.json" id="importBackup" hidden />
+              </label>
+              <button class="btn btn-ghost" data-action="load-sample">بارگذاری داده نمونه</button>
+              <button class="btn btn-danger" data-action="reset-data">پاک کردن همه داده‌ها</button>
+            </div>
+            <div class="storage-meter">
+              <div class="storage-meter-head">
+                <span>فضای ذخیره‌سازی مرورگر</span>
+                <strong id="storageUsage">—</strong>
+              </div>
+              <div class="storage-bar"><span id="storageBar"></span></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card about-card">
+          <div class="about-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <h2>مِهرسی‌اِم <span class="badge badge-indigo">نسخه ۲.۰</span></h2>
+            <p class="muted">سیستم مدیریت ارتباط با مشتریان، ساخته‌شده با HTML، CSS و JavaScript خالص. تمام داده‌ها به‌صورت محلی در مرورگر شما (localStorage) نگهداری می‌شوند و هیچ اطلاعاتی به سرور ارسال نمی‌شود.</p>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================= MODAL ======================= -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-head">
+        <div>
+          <h2 id="modalTitle">عنوان</h2>
+          <p class="muted" id="modalSubtitle"></p>
+        </div>
+        <button class="icon-btn icon-btn-ghost" data-action="close-modal" title="بستن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
+  <!-- ======================= CONFIRM ======================= -->
+  <div class="modal-overlay" id="confirmOverlay" hidden>
+    <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-icon" id="confirmIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </div>
+      <h2 id="confirmTitle">آیا مطمئن هستید؟</h2>
+      <p class="muted" id="confirmText">این عملیات قابل بازگشت نیست.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" data-action="confirm-cancel">انصراف</button>
+        <button class="btn btn-danger" id="confirmOk">تأیید و حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= DETAIL DRAWER ======================= -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden>
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true">
+      <div id="drawerContent"></div>
+    </aside>
+  </div>
+
+  <!-- ======================= TOASTS ======================= -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
